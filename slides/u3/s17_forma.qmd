@@ -715,29 +715,44 @@ $\bar{x} \pm 2s$?
 ```{r}
 #| echo: false
 #| fig-height: 1.95
-# Bandas de ±1 y ±2 desviaciones sobre el histograma del gasto
-lim_bandas <- c(mg - 2 * sg - 10000, tope_gasto)
-textos <- tibble(
-  vjust = c(1.5, 3.2),
-  color = c(TEAL_900, "grey40"),
-  texto = c(sprintf("x̄ ± s: %s de los hogares (regla: %s)",
-                    pct(dentro(g, 1)), pct(100 * (2 * pnorm(1) - 1))),
-            sprintf("x̄ ± 2s: %s (regla: %s)",
-                    pct(dentro(g, 2)), pct(100 * (2 * pnorm(2) - 1))))
-)
-ggplot(tibble(x = g), aes(x)) +
-  annotate("rect", xmin = mg - 2 * sg, xmax = mg + 2 * sg, ymin = -Inf, ymax = Inf,
-           fill = TEAL_100, alpha = 0.5) +
-  annotate("rect", xmin = mg - sg, xmax = mg + sg, ymin = -Inf, ymax = Inf, fill = TEAL_100) +
-  geom_histogram(binwidth = 5000, boundary = 0, fill = TEAL_500, color = "white") +
-  geom_vline(xintercept = mg, color = col_media, linewidth = 1.2) +
-  annotate("text", x = tope_gasto, y = Inf, vjust = textos$vjust, hjust = 1,
-           label = textos$texto, color = textos$color, size = 4.6) +
-  scale_x_continuous(breaks = seq(-50000, 200000, 50000),
-                     labels = \(x) if_else(x == 0, "0", paste0(x / 1000, " mil"))) +
-  scale_y_continuous(expand = expansion(mult = c(0, 0.3))) +
-  coord_cartesian(xlim = lim_bandas) +
-  labs(x = "Gasto trimestral, pesos", y = "Hogares")
+# Histograma con la media y las bandas de ±k desviaciones; arriba a la derecha,
+# el % observado en cada banda contra el de la regla empírica.
+# Se usa aquí con el gasto (k = 1, 2) y en "Qué regla usar" con alimentos (k = 1, 2, 3).
+# `aire`: espacio sobre la barra más alta, para que los textos no tapen el histograma
+bandas_regla <- function(x, ks, ancho, lims, unidad, etiqueta_x, breaks = waiver(),
+                         etiquetas = waiver(), aire = 0.3) {
+  m <- mean(x); s <- sd(x)
+  textos <- tibble(
+    k     = ks,
+    vjust = 1.5 + 1.7 * (seq_along(ks) - 1),
+    color = c(TEAL_900, rep("grey40", length(ks) - 1)),
+    texto = sprintf("x̄ ± %ss: %s%s (regla: %s)", if_else(ks == 1, "", as.character(ks)),
+                    pct(map_dbl(ks, \(k) dentro(x, k))),
+                    c(paste(" de los", unidad), rep("", length(ks) - 1)),
+                    pct(100 * (2 * pnorm(ks) - 1)))
+  )
+  # Se dibujan de la más ancha a la más angosta; las internas quedan más oscuras
+  opacidad <- c(1, 0.5, 0.3)[seq_along(ks)]
+  p <- ggplot(tibble(x = x), aes(x))
+  for (i in rev(seq_along(ks))) {
+    p <- p + annotate("rect", xmin = m - ks[i] * s, xmax = m + ks[i] * s, ymin = -Inf, ymax = Inf,
+                      fill = TEAL_100, alpha = opacidad[i])
+  }
+  p +
+    geom_histogram(binwidth = ancho, boundary = 0, fill = TEAL_500, color = "white") +
+    geom_vline(xintercept = m, color = col_media, linewidth = 1.2) +
+    annotate("text", x = lims[2], y = Inf, vjust = textos$vjust, hjust = 1,
+             label = textos$texto, color = textos$color, size = 4.6) +
+    scale_x_continuous(breaks = breaks, labels = etiquetas) +
+    scale_y_continuous(expand = expansion(mult = c(0, aire))) +
+    coord_cartesian(xlim = lims) +
+    labs(x = etiqueta_x, y = unidad |> str_to_sentence())
+}
+
+bandas_regla(g, ks = 1:2, ancho = 5000, lims = c(mg - 2 * sg - 10000, tope_gasto),
+             unidad = "hogares", etiqueta_x = "Gasto trimestral, pesos",
+             breaks = seq(-50000, 200000, 50000),
+             etiquetas = \(x) if_else(x == 0, "0", paste0(x / 1000, " mil")))
 ```
 
 ::: {style="font-size:0.6em; color:#6C7A7B;"}
@@ -822,6 +837,22 @@ con $g_2$ positivo, más.
 | Simétrica, de campana y sin colas pesadas | regla empírica | da porcentajes cercanos a los observados |
 | Sesgada, con colas pesadas o de forma desconocida | Chebyshev | su mínimo vale siempre |
 | Cualquiera, con los datos a la mano | la proporción observada | `mean(abs(x - mean(x)) <= k * sd(x))` |
+
+```{r}
+#| echo: false
+#| fig-height: 2.3
+# La variable más cercana a una normal del curso, con las tres bandas de la regla
+ma <- mean(alimentos); sa <- sd(alimentos)
+bandas_regla(alimentos, ks = 1:3, ancho = 2.5, lims = c(min(0, ma - 3 * sa) - 2, 100),
+             unidad = "hogares", etiqueta_x = "% del gasto en alimentos",
+             breaks = seq(0, 100, 25), aire = 0.85)
+```
+
+::: {style="font-size:0.6em; color:#6C7A7B;"}
+`r pesos(length(alimentos))` hogares con gasto; se excluyen `r pesos(sin_gasto)`
+sin gasto. Línea roja: la media. Bandas: $\bar{x} \pm s$, $\bar{x} \pm 2s$ y
+$\bar{x} \pm 3s$.`r if (ma - 3 * sa < 0) paste0(" Aun aquí, $\\bar{x} - 3s$ es ", f1(ma - 3 * sa), "%: la regla acierta en la proporción, pero el límite no es un valor posible.") else ""`
+:::
 
 ::: {.nota}
 Para decidir, primero el histograma y después $g_1$ y $g_2$. Es el orden del
