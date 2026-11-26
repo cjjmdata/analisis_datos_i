@@ -562,13 +562,63 @@ formas <- tibble(
            rend$rend[rend$clave == "TSLA"])
 ) |>
   mutate(g1 = map_dbl(x, asimetria), g2 = map_dbl(x, curtosis))
+
+# Ancho de barra de cada variable, en sus unidades (integrantes: barras centradas en enteros)
+formas$ancho  <- c(2.5, 2, 1, 2, 5, 0.25, 0.5)
+formas$centro <- c(NA, NA, 0, NA, NA, NA, NA)
+formas$unidad <- c("hogares", "hogares", "hogares", "economías", "economías", "días", "días")
+
+# Miniatura: histograma en densidad con la normal de la misma media y desviación,
+# como en la lámina de AAPL. Los rendimientos se recortan a la media ± 4
+# desviaciones para que la curva sea visible; los días fuera no se dibujan.
+mini_forma <- function(x, ancho, centro) {
+  rango <- if (min(x) < mean(x) - 4 * sd(x) || max(x) > mean(x) + 4 * sd(x)) {
+    mean(x) + c(-4, 4) * sd(x)
+  } else range(x)
+  barras <- if (is.na(centro)) {
+    geom_histogram(aes(y = after_stat(density)), binwidth = ancho, boundary = 0,
+                   fill = TEAL_500, color = "white", linewidth = 0.2)
+  } else {
+    geom_histogram(aes(y = after_stat(density)), binwidth = ancho, center = centro,
+                   fill = TEAL_500, color = "white", linewidth = 0.2)
+  }
+  p <- ggplot(tibble(x = x), aes(x)) +
+    barras +
+    stat_function(fun = dnorm, args = list(mean = mean(x), sd = sd(x)),
+                  color = col_destaca, linewidth = 0.9, n = 400, xlim = rango) +
+    coord_cartesian(xlim = rango) +
+    theme_void()
+  archivo <- tempfile(fileext = ".png")
+  ggsave(archivo, p, width = 2.4, height = 0.7, dpi = 150, bg = "white")
+  # <img> en línea, no imagen de Markdown: así no se envuelve en una figura con márgenes
+  sprintf('<img src="%s" alt="" style="height:2.1em; margin:0; vertical-align:middle;">',
+          knitr::image_uri(archivo))
+}
+
+formas$grafica <- pmap_chr(list(formas$x, formas$ancho, formas$centro), mini_forma)
+fuera_eje <- map_int(formas$x, \(x) {
+  if (min(x) < mean(x) - 4 * sd(x) || max(x) > mean(x) + 4 * sd(x)) {
+    sum(abs(x - mean(x)) > 4 * sd(x))
+  } else 0L
+})
+recortes <- with(formas[fuera_eje > 0, ],
+                 sprintf("%s %s en %s", pesos(fuera_eje[fuera_eje > 0]), unidad,
+                         sub("^(.)", "\\L\\1", variable, perl = TRUE)))
+lista_recortes <- if (length(recortes) > 1) {
+  paste(paste(head(recortes, -1), collapse = ", "), "y", tail(recortes, 1))
+} else recortes
 ```
 
 ## La forma de siete variables {.smaller}
 
-| Variable | Asimetría, $g_1$ | Exceso de curtosis, $g_2$ |
-|---|--:|--:|
-`r paste(sprintf("| %s | %s | %s |", formas$variable, f2(formas$g1), f2(formas$g2)), collapse = "\n")`
+| Variable | Asimetría, $g_1$ | Exceso de curtosis, $g_2$ | Distribución |
+|---|--:|--:|:-:|
+`r paste(sprintf("| %s | %s | %s | %s |", formas$variable, f2(formas$g1), f2(formas$g2), formas$grafica), collapse = "\n")`
+
+::: {style="font-size:0.6em; color:#6C7A7B;"}
+Barras: los datos, en densidad. Curva: una normal con la misma media y la misma
+desviación estándar. `r if (length(recortes) > 0) paste0("Quedan fuera de la gráfica, a más de 4 desviaciones de la media, ", lista_recortes, ".") else ""`
+:::
 
 ::: {.nota}
 Los rendimientos son casi simétricos y tienen colas pesadas: la forma no se
