@@ -3,6 +3,7 @@ project:
   output-dir: _site
   resources:
     - libs/          # MathJax local: las fórmulas se ven sin internet
+    - recursos/formulario.html
   render:
     - "*.qmd"
     - "curso/**/*.qmd"
@@ -91,6 +92,8 @@ website:
         contents:
           - href: recursos/index.qmd
             text: Recursos y bibliografía
+          - href: recursos/formulario.html
+            text: Formulario
           - href: slides/index.qmd
             text: Todas las presentaciones
 
