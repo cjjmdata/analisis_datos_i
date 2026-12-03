@@ -93,7 +93,7 @@ website:
           - href: recursos/index.qmd
             text: Recursos y bibliografía
           - href: recursos/formulario.html
-            text: Formulario
+            text: "¡Feliz fin de año!"
           - href: slides/index.qmd
             text: Todas las presentaciones
 

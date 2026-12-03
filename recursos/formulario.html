@@ -3,140 +3,27 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Formulario · Análisis de Datos I</title>
-<meta name="description" content="Fórmulas de las sesiones 1 a 17 del curso Análisis de Datos I (MAT1409).">
+<title>¡Feliz fin de año! · Análisis de Datos I</title>
+<meta name="description" content="Mensaje de fin de año del curso Análisis de Datos I (MAT1409).">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&display=swap">
 <style>
   * { box-sizing: border-box; }
-  html, body { margin: 0; }
-  body { font-family: "Atkinson Hyperlegible", Verdana, sans-serif; color: #24494C; background: #fff; }
-  .barra { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem; padding: .5rem 1rem; background: #24494C; color: #fff; }
-  .barra h1 { font-size: 1.25rem; margin: 0 auto 0 0; }
-  .barra button { font: inherit; font-weight: 700; color: #24494C; background: #D9E3E4; border: 2px solid #D9E3E4; border-radius: 6px; padding: .3rem .8rem; cursor: pointer; }
-  .barra button[aria-pressed="true"] { background: #E0A890; border-color: #fff; }
-  .barra button:focus-visible { outline: 3px solid #E0A890; outline-offset: 2px; }
-  section { padding: .7rem 1rem; }
-  section[hidden] { display: none; }
-  .rejilla { display: grid; gap: .7rem; grid-template-columns: 1fr; }
-  .f { display: flex; flex-direction: column; min-width: 0; border: 2px solid #5B888C; border-radius: 8px; overflow: hidden; }
-  .f h2 { margin: 0; padding: .3rem .6rem; font-size: 1.2rem; line-height: 1.2; background: #D9E3E4; }
-  .f > div { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: .35em; padding: .5rem; font-size: 1.15rem; color: #1b1b1b; }
-  .MathJax_SVG_Display { margin: 0 !important; }
-  .simbolos { margin: .7rem 0 0; font-size: 1.1rem; line-height: 1.5; }
-  .simbolos > span { display: inline-block; margin-right: 1.4em; }
-  .regla { border-collapse: collapse; text-align: center; }
-  .regla td, .regla th { padding: .15em .6em; border-bottom: 1px solid #5B888C; }
-  @media (min-width: 620px) { .rejilla { grid-template-columns: 1fr 1fr; } }
-  /* Proyector y escritorio: cada pantalla ocupa la ventana completa, sin desplazarse */
-  @media (min-width: 1000px) and (min-height: 560px) {
-    .barra { height: 7vh; padding: 0 1.2vw; }
-    .barra h1 { font-size: 3.2vh; }
-    .barra button { font-size: 2.1vh; padding: .5vh 1vw; }
-    section { height: 93vh; display: flex; flex-direction: column; padding: 1.3vh 1.2vw; }
-    section[hidden] { display: none; }
-    .rejilla { flex: 1; min-height: 0; gap: 1.2vh .8vw; grid-auto-rows: minmax(0, 1fr); }
-    #p1 .rejilla { grid-template-columns: repeat(4, 1fr); }
-    #p2 .rejilla { grid-template-columns: repeat(3, 1fr); }
-    .f h2 { font-size: min(3vh, 1.65vw); padding: .5vh .6vw; }
-    .f > div { font-size: min(3.3vh, 1.75vw); padding: .4vh .4vw; }
-    #p2 .f > div { font-size: min(3.5vh, 1.95vw); }
-    .simbolos { margin: 1.1vh 0 0; font-size: min(2.5vh, 1.4vw); line-height: 1.4; }
+  html, body { margin: 0; height: 100%; }
+  /* Pantalla completa, centrada: sirve igual en proyector y en celular */
+  body {
+    display: flex; flex-direction: column; align-items: center; justify-content: center;
+    min-height: 100vh; padding: 2rem; text-align: center;
+    font-family: "Atkinson Hyperlegible", Verdana, sans-serif;
+    color: #fff; background: #24494C;
   }
-  @media print { .barra button { display: none; } section, section[hidden] { display: block; height: auto; } .f { break-inside: avoid; } }
+  h1 { margin: 0; font-size: clamp(2.5rem, 9vw, 7rem); line-height: 1.1; }
+  .linea { width: min(40vw, 18rem); height: .4rem; margin: 2rem 0 1.5rem; border-radius: .2rem; background: #E0A890; }
+  p { margin: 0; font-size: clamp(1rem, 2.5vw, 1.6rem); color: #D9E3E4; }
 </style>
-<script type="text/x-mathjax-config">
-MathJax.Hub.Config({ messageStyle: "none", showMathMenu: false,
-  tex2jax: { inlineMath: [["\\(", "\\)"]] }, SVG: { mtextFontInherit: true, linebreaks: { automatic: false } } });
-/* Las dos secciones se muestran hasta que MathJax mide las fórmulas. */
-MathJax.Hub.Register.StartupHook("End", function () { window.listo = true; ver(location.hash === "#2" ? "2" : "1"); });
-</script>
-<script src="../libs/mathjax-2.7.9/MathJax.js?config=TeX-AMS_SVG-full"></script>
 </head>
 <body>
-<header class="barra">
-  <h1>Formulario · Análisis de Datos I</h1>
-  <button type="button" data-ver="1">1 · Posición y centro</button>
-  <button type="button" data-ver="2">2 · Dispersión y forma</button>
-  <button type="button" id="completa">Pantalla completa</button>
-</header>
-
-<main>
-<section id="p1" aria-label="Posición y centro">
-  <div class="rejilla">
-    <article class="f"><h2>Porcentaje acumulado</h2><div>\[\frac{\text{datos} \le x}{n} \times 100\]</div></article>
-    <article class="f"><h2>Posición de un cuantil</h2><div>\[\text{posición} = (n+1)\,p\]</div></article>
-    <article class="f"><h2>Posición de la mediana</h2><div>\[\text{posición} = \frac{n+1}{2}\]</div></article>
-    <article class="f"><h2>Rango</h2><div>\[R = x_{max} - x_{min}\]</div></article>
-    <article class="f"><h2>Rango intercuartil</h2><div>\[RIC = Q_3 - Q_1\]</div></article>
-    <article class="f"><h2>Cercas del diagrama de caja</h2><div>\[\begin{aligned}\text{inferior} &= Q_1 - 1.5\,RIC\\[.3em] \text{superior} &= Q_3 + 1.5\,RIC\end{aligned}\]</div></article>
-    <article class="f"><h2>Media aritmética</h2><div>\[\bar{x} = \frac{\sum x_i}{n}\]</div></article>
-    <article class="f"><h2>Media ponderada</h2><div>\[\bar{x}_w = \frac{\sum w_i\,x_i}{\sum w_i}\]</div></article>
-    <article class="f"><h2>Media geométrica</h2><div>\[\bar{x}_g = \sqrt[n]{x_1 \cdot x_2 \cdots x_n}\]</div></article>
-    <article class="f"><h2>Media geométrica con logaritmos</h2><div>\[\bar{x}_g = \exp\left(\frac{1}{n}\sum \ln x_i\right)\]</div></article>
-    <article class="f"><h2>Media geométrica de tasas</h2><div>\[\bar{r}_g = \left(\prod (1 + r_i)\right)^{1/n} - 1\]</div></article>
-    <article class="f"><h2>Tasa promedio entre dos valores</h2><div>\[\bar{r}_g = \left(\frac{x_{\text{final}}}{x_{\text{inicial}}}\right)^{1/n} - 1\]</div></article>
-  </div>
-  <p class="simbolos">
-    <span>\(x_i\): cada dato</span>
-    <span>\(n\): número de datos; en las tasas, número de periodos</span>
-    <span>\(p\): proporción de datos que queda debajo</span>
-    <span>\(Q_1\), \(Q_3\): primer y tercer cuartil</span>
-    <span>\(w_i\): peso de cada dato</span>
-    <span>\(r_i\): tasa de cada periodo, en decimales</span>
-    <span>\(\sum\): suma</span>
-    <span>\(\prod\): producto</span>
-  </p>
-</section>
-
-<section id="p2" aria-label="Dispersión y forma">
-  <div class="rejilla">
-    <article class="f"><h2>Varianza</h2><div>\[s^2 = \frac{\sum (x_i - \bar{x})^2}{n-1}\]</div></article>
-    <article class="f"><h2>Desviación estándar</h2><div>\[s = \sqrt{\frac{\sum (x_i - \bar{x})^2}{n-1}}\]</div></article>
-    <article class="f"><h2>Coeficiente de variación</h2><div>\[CV = \frac{s}{\bar{x}} \times 100\]</div></article>
-    <article class="f"><h2>Coeficiente de asimetría</h2><div>\[g_1 = \frac{\frac{1}{n}\sum (x_i - \bar{x})^3}{\left(\frac{1}{n}\sum (x_i - \bar{x})^2\right)^{3/2}}\]</div></article>
-    <article class="f"><h2>Coeficiente de Pearson</h2><div>\[\frac{3\,(\bar{x} - \text{mediana})}{s}\]</div></article>
-    <article class="f"><h2>Exceso de curtosis</h2><div>\[g_2 = \frac{\frac{1}{n}\sum (x_i - \bar{x})^4}{\left(\frac{1}{n}\sum (x_i - \bar{x})^2\right)^{2}} - 3\]</div></article>
-    <article class="f"><h2>Intervalo de k desviaciones estándar</h2><div>\[\text{de } \; \bar{x} - k\,s \; \text{ a } \; \bar{x} + k\,s\]</div></article>
-    <article class="f"><h2>Teorema de Chebyshev</h2><div>\[1 - \frac{1}{k^2}, \qquad k > 1\]</div></article>
-    <article class="f"><h2>Regla empírica</h2><div>
-      <table class="regla">
-        <tr><th scope="col">\(\bar{x} \pm s\)</th><th scope="col">\(\bar{x} \pm 2s\)</th><th scope="col">\(\bar{x} \pm 3s\)</th></tr>
-        <tr><td>68%</td><td>95%</td><td>99.7%</td></tr>
-      </table></div></article>
-  </div>
-  <p class="simbolos">
-    <span>\(x_i\): cada dato</span>
-    <span>\(n\): número de datos</span>
-    <span>\(\bar{x}\): media</span>
-    <span>\(s\): desviación estándar</span>
-    <span>\(k\): número de desviaciones estándar</span>
-    <span>\(\sum\): suma</span>
-  </p>
-</section>
-</main>
-
-<script>
-  // Teclas 1 y 2, o las flechas, cambian de pantalla
-  function ver(n) {
-    if (!window.listo) return;
-    ["1", "2"].forEach(function (i) {
-      document.getElementById("p" + i).hidden = i !== n;
-      document.querySelector('[data-ver="' + i + '"]').setAttribute("aria-pressed", i === n);
-    });
-    history.replaceState(null, "", "#" + n);
-    scrollTo(0, 0);
-  }
-  document.querySelectorAll("[data-ver]").forEach(function (b) {
-    b.addEventListener("click", function () { ver(b.dataset.ver); });
-  });
-  document.getElementById("completa").addEventListener("click", function () {
-    if (document.fullscreenElement) document.exitFullscreen();
-    else if (document.documentElement.requestFullscreen) document.documentElement.requestFullscreen();
-  });
-  document.addEventListener("keydown", function (e) {
-    if (e.key === "1" || e.key === "ArrowLeft") ver("1");
-    if (e.key === "2" || e.key === "ArrowRight") ver("2");
-  });
-</script>
+  <h1>¡Feliz fin de año!</h1>
+  <div class="linea" aria-hidden="true"></div>
+  <p>Análisis de Datos I</p>
 </body>
 </html>
